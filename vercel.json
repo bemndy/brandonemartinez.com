@@ -1,5 +1,16 @@
 {
   "rewrites": [
-    { "source": "/((?!api/).*)", "destination": "/index.html" }
+    {
+      "source": "/cube",
+      "destination": "/cube/index.html"
+    },
+    {
+      "source": "/cube/(.*)",
+      "destination": "/cube/index.html"
+    },
+    {
+      "source": "/((?!api/).*)",
+      "destination": "/index.html"
+    }
   ]
 }
