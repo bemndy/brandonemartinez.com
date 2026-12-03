@@ -162,16 +162,10 @@ function Hero () {
             </div>
             <div className="about-bio">
               <p>
-                I'm a software engineer based in Philadelphia, PA, finishing my Bachelor of
-                Science in Computer Science at the University of Notre Dame. I'm currently an
-                autonomous navigation researcher at{' '}
-                <a href="https://sites.nd.edu/domerrover-club/" target="_blank" rel="noopener noreferrer">Domer Rover</a>.
-              </p>
-              <p>
-                In my free time I speedcube on{' '}
-                <a href="https://cozy1.1.brandonemartinez.com" target="_blank" rel="noopener noreferrer">CozyCubes</a>,
-                and I'm working on shipping Samplicity, a lightweight music studio suite powered by
-                fine-tuned models.
+                I'm an aspiring software engineer based in Philadelphia, PA, building things
+                somewhere between cubing and music, like{' '}
+                <a href="https://cozy1.1.brandonemartinez.com" target="_blank" rel="noopener noreferrer">CozyCubes</a>{' '}
+                and Samplicity.
               </p>
             </div>
           </div>
