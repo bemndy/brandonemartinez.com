@@ -8,12 +8,22 @@
     width: var(--content-width);
     max-width: var(--content-max);
     margin: 0 auto;
-    padding: 1.25rem 0;
+    /* Room between the hand-drawn rule above and the links. */
+    /* Bottom matches the navbar's distance from the top of the page. */
+    padding: var(--bar-gap) 0 var(--edge-gap);
     display: grid;
     grid-template-columns: 3fr 1fr;
     align-items: start;
     gap: 1.25rem 1.5rem;
-    border-top: 1px solid var(--color-rule);
+}
+
+/* Hand-drawn rule above the footer, on the same column as everything else. */
+.footer-divider {
+    width: var(--content-width);
+    max-width: var(--content-max);
+    /* Pull up from the sections' bottom margin so the space above the rule
+       equals the space below it: --bar-gap on both sides. */
+    margin: calc(var(--bar-gap) - var(--section-gap)) auto 0;
 }
 
 .social-container {
@@ -74,6 +84,9 @@
 }
 
 @media (max-width: 768px) {
+    .footer-divider {
+        width: var(--content-width-mobile);
+    }
     .footer-container {
         grid-template-columns: 1fr;
         gap: 1.5rem;

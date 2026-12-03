@@ -62,6 +62,19 @@ const animateShapes = () => {
     });
 };
 
+// Set once the overlay starts lifting. Read with whenRevealed().
+export const markRevealed = () => {
+  if (window.__pageRevealed) return;
+  window.__pageRevealed = true;
+  window.dispatchEvent(new Event('page:revealed'));
+};
+
+export const whenRevealed = (fn) => {
+  if (window.__pageRevealed) { fn(); return () => {}; }
+  window.addEventListener('page:revealed', fn, { once: true });
+  return () => window.removeEventListener('page:revealed', fn);
+};
+
 // Main preloader animation (~2 seconds total)
 export const preLoaderAnim = () => {
   return new Promise((resolve) => {
@@ -103,6 +116,9 @@ export const preLoaderAnim = () => {
         duration: 1,
         height: "0vh",
         ease: "Power3.easeOut",
+        // The page becomes visible here; anything waiting to animate in
+        // (the hand-drawn marks) starts now instead of behind the overlay.
+        onStart: markRevealed,
       }, "-=1.5")
       .from(".landing__main .text", {
         duration: 1,

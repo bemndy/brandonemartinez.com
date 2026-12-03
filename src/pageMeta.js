@@ -6,6 +6,22 @@ export const SITE_URL = 'https://brandonemartinez.com';
  * This is also the list of routes the app knows about — App derives its 404
  * check from these keys so a new route only has to be added in one place.
  */
+// Project pages (/work/*) are built but hidden for now. Flip this to put
+// them back: it restores their routes, their meta, and the links to them
+// from the Selected Works list.
+export const SHOW_PROJECT_PAGES = false;
+
+const PROJECT_META = {
+  '/work/gerbil': {
+    title: 'Gerbil | BEM.',
+    description: "Gerbil, Domer Rover's autonomous rover: its ROS2 and Nav2 stack, and its URDF layout.",
+  },
+  '/work/sentiment': {
+    title: 'Sentiment Analysis | BEM.',
+    description: "Product-review sentiment analysis with VADER and RoBERTa, with a live VADER demo.",
+  },
+};
+
 export const PAGE_META = {
   '/': {
     title: 'BEM.',
@@ -21,6 +37,7 @@ export const PAGE_META = {
     description:
       "What Brandon E Martinez is listening to — live Spotify now-playing and recent top tracks.",
   },
+  ...(SHOW_PROJECT_PAGES ? PROJECT_META : {}),
 };
 
 export const NOT_FOUND_META = {

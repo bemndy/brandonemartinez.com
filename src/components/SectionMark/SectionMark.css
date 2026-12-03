@@ -2,7 +2,7 @@
     display: flex;
     align-items: flex-end;
     gap: 1.25rem;
-    padding: 0 0 14px 0;
+    padding: 0 0 22px 0;
 }
 
 /* Visually hidden, still in the outline. */
@@ -25,7 +25,7 @@
     font-size: var(--text-label);
     line-height: 1.05;
     letter-spacing: 0;
-    color: var(--color-text);
+    color: var(--color-art);
     opacity: 0.8;
     margin: 0;
     white-space: pre;
@@ -55,4 +55,10 @@
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--color-text-muted);
+}
+
+/* The Spotify card gets more air under its heading than a list does: a
+   bordered box pressed right up to the caption looks cramped. */
+.smark + .now-playing {
+    margin-top: 0.5rem;
 }

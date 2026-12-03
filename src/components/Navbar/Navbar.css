@@ -8,14 +8,14 @@
     position: absolute;
     left: 0;
     right: 0;
-    margin: 2rem auto 0 auto;
+    /* Top padding is 24px, so the links land --edge-gap from the top. */
+    margin: calc(var(--edge-gap) - 24px) auto 0 auto;
     z-index: 1;
     display: flex; 
     justify-content: space-between;
     width: var(--content-width);
     max-width: var(--content-max);
     padding: 24px 0px 18px; /* Consistently apply padding everywhere */
-    border-bottom: 1px solid var(--color-rule);
 }
 
 /* .nav-logo {
@@ -27,6 +27,17 @@
     z-index: 101;
     font-weight: 600; 
 } */
+
+/* Hand-drawn rule under the navbar, centred on where the border used to be. */
+.nav-divider {
+    position: absolute;
+    left: 0;
+    right: 0;
+    /* --bar-gap between the links and the rule. The +6px cancels the
+       container's 18px bottom padding against the rule's 24px box. The hero
+       sits --bar-gap below the rule via --fold-top. */
+    bottom: calc(-1 * (var(--bar-gap) + 6px));
+}
 
 /* List of Links (Simple Flex) */
 .nav-list {
@@ -78,22 +89,43 @@
     margin-right: 0;
 }
 
-.dark-toggle {
+.nav-button {
     background: none;
     border: none;
     cursor: pointer;
     padding: 0;
     line-height: 1;
+    gap: 0.5em;
 }
 
-.nav-icon-link svg {
+.nav-button svg {
     display: block;
+}
+
+/* The theme button is just a chip: ink, split with the art colour, so the
+   two-colour and three-colour themes read differently. */
+.nav-swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 1px solid var(--color-ink);
+    background: linear-gradient(135deg, var(--color-ink) 50%, var(--color-art) 50%);
+    transition: background 0.2s;
+}
+
+.nav-button:hover .nav-swatch {
+    border-color: var(--color-ground);
+}
+
+.nav-link:focus-visible {
+    outline: 1px solid var(--color-ink);
+    outline-offset: 3px;
 }
 
 @media (max-width: 768px) {
     .nav-container {
         width: var(--content-width-mobile);
-        padding: 18px 0;
+        padding: 24px 0 18px;
     }
     .nav-list {
         gap: 20px;

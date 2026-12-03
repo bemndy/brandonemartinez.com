@@ -154,7 +154,7 @@
   --text-chrome: 13px; /* navbar and footer: mono, uppercase */
   --text-row: 15px;    /* row names and values */
   --text-body: 16px;   /* serif body copy: bio, analysis */
-  --text-title: 17px;  /* every section heading, on every page */
+  --text-title: 22px;  /* every section heading, on every page */
 
   /* Line height for paragraph copy on every page. */
   --leading-body: 1.65;
@@ -164,19 +164,24 @@
   --radius-sm: 4px;
   --radius-md: 10px;
 
-  /* Colors */
-  --color-bg1: rgb(255, 140, 175);
-  --color-bg2: rgb(238, 238, 238);
-  /* Plum-tinted rather than neutral grey, so the default theme reads as
-     accented like dark/intense do. Contrast vs bg1: 7.2 / 8.2 / 5.6 : 1. */
-  --color-text: rgb(58, 24, 40);
-  --color-text-strong: rgb(40, 16, 28);
-  --color-text-muted: rgb(88, 34, 58);
-  /* Subtle hairline divider. Alternatives: 40% for medium, or
-     var(--color-text) for full contrast. The rgba line is a fallback for
-     browsers without color-mix(). */
-  --color-rule: rgba(58, 24, 40, 0.16);
-  --color-rule: color-mix(in srgb, var(--color-text) 16%, transparent);
+  /* Colors. Every theme defines exactly three roles:
+       ground  the page
+       ink     all text and chrome
+       art     halftones, ASCII, hand-drawn marks
+     Two-colour themes set art = ink; coral is the three-colour one.
+     Everything else is derived, so a theme never needs more than these. */
+  --color-ground: rgb(255, 176, 200);
+  --color-ink: rgb(58, 24, 40);
+  --color-art: var(--color-ink);
+
+  /* Derived roles (older names kept so every component keeps working). */
+  --color-bg1: var(--color-ground);
+  --color-bg2: var(--color-ground);
+  --color-text: var(--color-ink);
+  --color-text-strong: var(--color-ink);
+  --color-text-muted: color-mix(in srgb, var(--color-ink) 70%, var(--color-ground));
+  --color-rule: color-mix(in srgb, var(--color-ink) 18%, transparent);
+  --color-surface: color-mix(in srgb, var(--color-ink) 5%, transparent);
 
   /* Layout: the shared content column.
      Every full-width band (navbar, footer, header, page sections) uses these so
@@ -187,8 +192,18 @@
 
   /* Navbar height from the top of the page (2rem margin + padding + line + rule).
      --section-gap is the single spacing unit used between every block. */
-  --nav-height: 5.85rem;
+  /* Bottom edge of the navbar's link row: --edge-gap down to the row, the
+     ~19px row, 18px bottom padding. The rule and hero hang off it. */
+  --nav-base: calc(var(--edge-gap) + 37px);
   --section-gap: 4.25rem;
+  /* Space on each side of the navbar and footer rules. The same as the
+     section gap, so every rule on the page has identical air around it. */
+  --bar-gap: var(--section-gap);
+  /* Distance from the top of the page to the navbar links, and from the
+     footer links to the bottom. The +10px matches the line-height leading
+     that the section gaps pick up, so the page edges get the same visible
+     air as every rule. */
+  --edge-gap: calc(var(--section-gap) + 10px);
 
   /* The first fold. Every page opens with one main component alone on
      screen: .page-fold is exactly one screen tall, starts its content at
@@ -198,7 +213,9 @@
      svh = the visible height with mobile browser toolbars showing, so the
      fold is never taller than what a phone actually shows. */
   --fold-height: 100vh;
-  --fold-top: calc(var(--nav-height) + var(--section-gap));
+  /* Hero top: link row, gap, the 24px rule (whose box overhangs the
+     container's padding by 6px), gap. */
+  --fold-top: calc(var(--nav-base) + 2 * var(--bar-gap) + 6px);
   --fold-room: calc(var(--fold-height) - var(--fold-top) - var(--section-gap));
 
   /* Hero type: scales with the viewport only until it hits the cap, so 16:9 and
@@ -206,32 +223,36 @@
   --hero-font-size: clamp(1.375rem, 1.9vw + 0.95vh, 2.25rem);
   --hero-font-size-mobile: clamp(1.25rem, 4vw + 0.8vh, 1.875rem);
 
-  /* Blob/Gradient Colors */
-  --color1: 255, 77, 133;  
-  --color2: 163, 56, 131;      
-  --color3: 76, 117, 213;     
-  --color4: 255, 216, 86;
-  --color-interactive: 197, 139, 214;
-  /* --color-interactive: 155, 255, 163; */
-  --circle-size: 70%;
-  --blob-alpha: 0.55;
-  --blending: screen;
 }
 
-/* Themes set only blob intensity; the grad-* palettes below set the colours. */
+/* ============================================================
+   THEMES  (cycled from the navbar: pink -> dark -> blue -> coral)
+   ============================================================ */
+/* Dark: black and white. */
 html.dark {
-  --blob-alpha: 0.42;
+  --color-ground: rgb(18, 18, 18);
+  --color-ink: rgb(245, 245, 245);
 }
 
-/* Intense theme: darker, saturated pink background, white text */
-html.intense {
-  --color-bg1: rgb(202, 74, 130);
-  --color-bg2: rgb(184, 66, 118);
-  --color-text: rgb(248, 236, 222);
-  --color-text-strong: rgb(250, 241, 229);
-  --color-text-muted: rgba(248, 236, 222, 0.6);
+/* Blue: one hue, with a white tinted toward it rather than pure #fff. */
+html.blue {
+  --color-ground: #ecf6fe;
+  --color-ink: #4e6df9;
+}
 
-  --blob-alpha: 0.45;
+/* Coral: the three-colour theme. Text in a bright, red-leaning hot pink
+   (about 4:1 on the ground: brighter than the 4.5:1 body-text guideline
+   allows, chosen for colour), art in a softened dark grey.
+   Previous version, for comparison: ink rgb(58, 24, 40), art #ff2e74. */
+html.coral {
+  --color-ground: #ffccc9;
+  --color-ink: #d10035;
+  --color-art: #4a343e;
+}
+
+::selection {
+  background: var(--color-art);
+  color: var(--color-ground);
 }
 
 * {
@@ -276,265 +297,6 @@ a {
 }
 ul, ol {
   list-style: none;
-}
-
-/* ============================================================
-   DARK MODE OVERRIDES
-   Toggle by adding class="dark" to <html>
-   ============================================================ */
-
-html.dark {
-  --color-bg1: rgb(18, 18, 18);
-  --color-bg2: rgb(18, 18, 18);
-  /* 17.2 / 18.7 / 7.6 : 1 against bg1. The old muted (0.4 alpha) was 3.36:1. */
-  --color-text: rgb(245, 245, 245);
-  --color-text-strong: rgb(255, 255, 255);
-  --color-text-muted: rgba(255, 255, 255, 0.62);
-}
-
-/* Light: white ground, near-black text. 18.7 / 21 / 5.9 : 1. */
-html.light {
-  --color-bg1: rgb(255, 255, 255);
-  --color-bg2: rgb(246, 246, 246);
-  --color-text: rgb(18, 18, 18);
-  --color-text-strong: rgb(0, 0, 0);
-  --color-text-muted: rgb(100, 100, 100);
-
-  --blob-alpha: 0.42;
-  --blending: multiply;
-}
-
-html.dark .typewriter-container,
-html.intense .typewriter-container {
-  color: var(--color-text);
-}
-html.dark .typewriter-text,
-html.intense .typewriter-text {
-  border-right: 2px solid var(--color-text);
-}
-
-/* --- Footer --- */
-html.dark .footer-container,
-html.intense .footer-container {
-  border-top: 1px solid var(--color-rule);
-}
-
-/* --- NowPlaying (idle state) --- */
-html.dark .now-playing,
-html.intense .now-playing {
-  border: 1px solid var(--color-rule);
-  background: rgba(232, 232, 232, 0.04);
-}
-html.dark .now-playing--idle:hover,
-html.intense .now-playing--idle:hover {
-  background: rgba(232, 232, 232, 0.06);
-  border-color: rgba(232, 232, 232, 0.2);
-}
-
-/* --- Like button --- */
-html.dark .heart-icon,
-html.intense .heart-icon {
-  stroke: var(--color-text);
-}
-html.dark .like-btn:focus-visible,
-html.intense .like-btn:focus-visible {
-  outline: 2px solid var(--color-text);
-}
-html.dark .like-count,
-html.intense .like-count {
-  color: var(--color-text);
-}
-
-
-
-/* ============================================================
-   GRADIENT BACKGROUND (fixed, visible across all pages)
-   ============================================================ */
-@keyframes moveInCircle {
-  0%   { transform: rotate(0deg); }
-  50%  { transform: rotate(180deg); }
-  100% { transform: rotate(360deg); }
-}
-@keyframes moveVertical {
-  0%   { transform: translateY(-50%); }
-  50%  { transform: translateY(50%); }
-  100% { transform: translateY(-50%); }
-}
-@keyframes moveHorizontal {
-  0%   { transform: translateX(-50%) translateY(-10%); }
-  50%  { transform: translateX(50%) translateY(10%); }
-  100% { transform: translateX(-50%) translateY(-10%); }
-}
-
-.gradient-bg {
-  width: 100%;
-  height: 100%;
-  position: fixed;
-  top: 0;
-  left: 0;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: -1;
-
-  svg {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 0;
-    height: 0;
-  }
-
-  .gradient-container {
-    filter: url(#goo) blur(40px);
-    position: relative;
-    width: 100%;
-    height: 65%;
-  }
-
-  .g1 {
-    position: absolute;
-    background: radial-gradient(circle at center, rgba(var(--color1), var(--blob-alpha)) 0, rgba(var(--color1), 0) 60%) no-repeat;
-    mix-blend-mode: var(--blending);
-    width: var(--circle-size);
-    height: var(--circle-size);
-    top: calc(50% - var(--circle-size) / 2);
-    left: calc(50% - var(--circle-size) / 2);
-    transform-origin: center center;
-    animation: moveVertical 30s ease infinite;
-    will-change: transform;
-  }
-  .g2 {
-    position: absolute;
-    background: radial-gradient(circle at center, rgba(var(--color3), var(--blob-alpha)) 0, rgba(var(--color3), 0) 60%) no-repeat;
-    mix-blend-mode: var(--blending);
-    width: var(--circle-size);
-    height: var(--circle-size);
-    top: calc(50% - var(--circle-size) / 2);
-    left: calc(50% - var(--circle-size) / 2);
-    transform-origin: calc(50% - 400px);
-    animation: moveInCircle 20s reverse infinite;
-    will-change: transform;
-  }
-  .g3 {
-    position: absolute;
-    background: radial-gradient(circle at center, rgba(var(--color2), var(--blob-alpha)) 0, rgba(var(--color2), 0) 60%) no-repeat;
-    mix-blend-mode: var(--blending);
-    width: var(--circle-size);
-    height: var(--circle-size);
-    top: calc(50% - var(--circle-size) / 2 + 200px);
-    left: calc(50% - var(--circle-size) / 2 - 500px);
-    transform-origin: calc(50% + 400px);
-    animation: moveInCircle 40s linear infinite;
-    will-change: transform;
-  }
-  .g4 {
-    position: absolute;
-    background: radial-gradient(circle at center, rgba(var(--color3), var(--blob-alpha)) 0, rgba(var(--color3), 0) 60%) no-repeat;
-    mix-blend-mode: var(--blending);
-    width: var(--circle-size);
-    height: var(--circle-size);
-    top: calc(50% - var(--circle-size) / 2);
-    left: calc(50% - var(--circle-size) / 2);
-    transform-origin: calc(50% - 200px);
-    animation: moveHorizontal 40s ease infinite;
-    will-change: transform;
-  }
-  .g5 {
-    position: absolute;
-    background: radial-gradient(circle at center, rgba(var(--color2), var(--blob-alpha)) 0, rgba(var(--color2), 0) 60%) no-repeat;
-    mix-blend-mode: var(--blending);
-    width: calc(var(--circle-size) * 2);
-    height: calc(var(--circle-size) * 2);
-    top: calc(50% - var(--circle-size));
-    left: calc(50% - var(--circle-size));
-    transform-origin: calc(50% - 800px) calc(50% + 200px);
-    animation: moveInCircle 20s ease infinite;
-    will-change: transform;
-  }
-  .interactive {
-    position: absolute;
-    background: radial-gradient(circle at center, rgba(var(--color-interactive), var(--blob-alpha)) 0, rgba(var(--color-interactive), 0) 60%) no-repeat;
-    mix-blend-mode: var(--blending);
-    width: 100%;
-    height: 100%;
-    top: -50%;
-    left: -50%;
-    will-change: transform;
-  }
-}
-
-/* ============================================================
-   GRADIENT PALETTES
-   Cycled by the star button: off -> vivid -> neutral -> green -> fall.
-   Every palette follows the shape of the original pink theme: one bright hero
-   hue, one deeper relative, one contrasting hue, and a lighter interactive
-   blob. Sizing and motion are shared (.g1-.g5), so only colour changes here.
-   Themes contribute --blob-alpha and --blending, not colour.
-   ============================================================ */
-
-/* Vivid - the reference palette (the original pink-theme gradient). */
-html.grad-vivid {
-  --color1: 255, 77, 133;
-  --color2: 163, 56, 131;
-  --color3: 76, 117, 213;
-  --color4: 255, 216, 86;
-  --color-interactive: 197, 139, 214;
-}
-
-/* Green - same saturation profile, shifted to green/teal with a warm accent. */
-html.grad-green {
-  --color1: 77, 214, 138;
-  --color2: 42, 138, 116;
-  --color3: 186, 216, 82;
-  --color4: 120, 232, 198;
-  --color-interactive: 143, 219, 170;
-}
-
-/* Fall - bright orange, deep rust, golden contrast. */
-html.grad-fall {
-  --color1: 255, 133, 58;
-  --color2: 172, 64, 47;
-  --color3: 234, 184, 76;
-  --color4: 214, 92, 60;
-  --color-interactive: 238, 168, 110;
-}
-
-/* Neutral - the quiet one. Desaturated relatives of the vivid hues rather than
-   flat grey, which is what made the earlier version read as muddy. Needs three
-   variants because a single set cannot work under both screen and multiply. */
-html.grad-neutral {
-  /* Light grounds under screen (pink, intense): pale tints lift the bg gently. */
-  --color1: 232, 210, 220;
-  --color2: 208, 197, 219;
-  --color3: 196, 209, 231;
-  --color4: 227, 218, 201;
-  --color-interactive: 215, 205, 223;
-}
-
-html.light.grad-neutral {
-  /* White ground under multiply: mid tones, since pale ones would vanish. */
-  --color1: 176, 162, 172;
-  --color2: 158, 152, 176;
-  --color3: 150, 164, 186;
-  --color4: 178, 170, 156;
-  --color-interactive: 166, 158, 178;
-}
-
-html.dark.grad-neutral {
-  /* The original dark-theme palette - the elegant, low-key one. */
-  --color1: 130, 95, 115;
-  --color2: 100, 75, 105;
-  --color3: 75, 90, 120;
-  --color4: 150, 135, 90;
-  --color-interactive: 110, 100, 125;
-}
-
-/* ============================================================
-   GRADIENT TOGGLE
-   html.no-gradient hides the blob background
-   ============================================================ */
-html.no-gradient .gradient-bg {
-  display: none;
 }
 
 /* ============================================================
@@ -599,9 +361,6 @@ html.no-gradient .gradient-bg {
 
 .about-bio a {
   font-family: inherit;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-thickness: 1px;
   transition: background-color 0.08s, color 0.08s;
 }
 
@@ -611,44 +370,38 @@ html.no-gradient .gradient-bg {
 }
 
 /* --- Work Experience --- */
+/* Row text is the system sans at the bio's size, with a three-step
+   hierarchy: names at 500, companies at 400, and years/dates washed out to
+   the muted ink so the eye lands on the name first. */
 /* Grid, not flex: the year / role / company columns line up across every row,
    which is what makes a list like this read as typeset rather than assembled. */
 .work-entry {
   display: grid;
-  grid-template-columns: 4.25rem 1fr auto;
+  grid-template-columns: 5rem 1fr auto;
   gap: 0 1.25rem;
   align-items: baseline;
   padding: 9px 0;
-  border-bottom: 1px solid var(--color-rule);
   text-transform: capitalize;
   transition: opacity 0.15s ease;
 }
 
-.work-entry:hover .work-role {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-thickness: 1px;
-}
 
 .work-year {
   font-family: var(--font-sans);
-  font-size: var(--text-meta);
-  font-weight: 500;
-  color: var(--color-text);
-  letter-spacing: 0.02em;
-  font-variant-numeric: tabular-nums;
+  font-size: var(--text-body);
+  font-weight: 400;
+  color: var(--color-text-muted);
 }
 
 .work-role {
   font-family: var(--font-sans);
-  font-size: var(--text-row);
-  font-weight: 600;
-  letter-spacing: -0.005em;
+  font-size: var(--text-body);
+  font-weight: 500;
 }
 
 .work-company {
   font-family: var(--font-sans);
-  font-size: var(--text-row);
+  font-size: var(--text-body);
   font-weight: 400;
   color: var(--color-text);
   justify-self: end;
@@ -657,9 +410,6 @@ html.no-gradient .gradient-bg {
 /* Same treatment as .about-bio a, so every inline link on the page matches. */
 a.work-company {
   color: var(--color-text);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-thickness: 1px;
   transition: background-color 0.08s, color 0.08s;
 }
 
@@ -675,9 +425,13 @@ a.work-company:hover {
   gap: 0 1.25rem;
   align-items: baseline;
   padding: 9px 0;
-  border-bottom: 1px solid var(--color-rule);
   text-transform: capitalize;
   transition: opacity 0.15s ease;
+}
+
+/* Home page projects carry no index column: just name and date. */
+.hero-wrapper .project-row {
+  grid-template-columns: 1fr auto;
 }
 
 /* Dim the siblings so the hovered row steps forward on its own. Shared by
@@ -691,26 +445,18 @@ a.work-company:hover {
 
 .project-row-index {
   font-family: var(--font-sans);
-  font-size: var(--text-meta);
-  font-weight: 500;
-  color: var(--color-text);
-  letter-spacing: 0.02em;
-  font-variant-numeric: tabular-nums;
+  font-size: var(--text-body);
+  font-weight: 400;
+  color: var(--color-text-muted);
 }
 
 .project-row-name {
   font-family: var(--font-sans);
-  font-size: var(--text-row);
-  font-weight: 600;
-  letter-spacing: -0.005em;
+  font-size: var(--text-body);
+  font-weight: 500;
   text-decoration: none;
 }
 
-.project-row:hover .project-row-name {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-thickness: 1px;
-}
 
 a.project-row-name {
   cursor: pointer;
@@ -724,24 +470,21 @@ a.project-row-name {
 
 .project-row-cat {
   font-family: var(--font-sans);
-  font-size: var(--text-small);
+  font-size: var(--text-body);
   font-weight: 400;
   color: var(--color-text);
 }
 
 .project-row-date {
   font-family: var(--font-sans);
-  font-size: var(--text-meta);
-  font-weight: 500;
-  color: var(--color-text);
-  letter-spacing: 0.02em;
-  font-variant-numeric: tabular-nums;
+  font-size: var(--text-body);
+  font-weight: 400;
+  color: var(--color-text-muted);
   justify-self: end;
 }
 
 @media (max-width: 768px) {
   :root {
-    --nav-height: 5.45rem;
     --section-gap: 3rem;
   }
   .sections-wrapper,
@@ -752,14 +495,12 @@ a.project-row-name {
     font-size: var(--text-body);
   }
   .work-entry {
-    grid-template-columns: 2.5rem 1fr;
+    grid-template-columns: 4.5rem 1fr;
     row-gap: 2px;
   }
   .work-company {
     grid-column: 2;
     justify-self: start;
   }
-  .hero-wrapper .project-row {
-    grid-template-columns: 1.5rem 1fr auto;
-  }
+
 }

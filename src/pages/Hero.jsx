@@ -1,10 +1,18 @@
 import { useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import { SHOW_PROJECT_PAGES } from '../pageMeta';
 import NowPlaying from '../components/NowPlaying/NowPlaying';
+import SectionMark from '../components/SectionMark/SectionMark';
+import { Scribble, Marked, Divider } from '../components/Scribble/Scribble';
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import './Hero.css'
 
 gsap.registerPlugin(ScrollTrigger)
+
+// The "Currently Listening To" section (Spotify now-playing). Hidden for
+// now; flip to true to bring it back.
+const SHOW_LISTENING = false;
 
 // Current roles first, then newest to oldest.
 const workExperience = [
@@ -40,17 +48,14 @@ const workExperience = [
   },
 ]
 
-// The project name links to the first of these that exists.
+// A project with its own page on this site links there. Otherwise its name
+// links out to the first of these that exists: the live host, the repo, or
+// the slides.
 const PRIMARY_ORDER = ['demo', 'repo', 'slides']
 const primaryHref = (links) => PRIMARY_ORDER.map(k => links[k]).find(Boolean) ?? null
 
 // Ranked by significance, not date: flagship and hardest work first.
 const projects = [
-  {
-    title: "Samplicity",
-    date: "Mar 2026",
-    links: { repo: "https://github.com/bemndy/samplicity" },
-  },
   {
     title: "TSMC Chip Tapeout",
     date: "Dec 2025",
@@ -61,10 +66,11 @@ const projects = [
   {
     title: "Gerbil Autonomous Robot",
     date: "Nov 2025",
+    page: "/work/gerbil",
     links: { repo: "https://github.com/Domer-Rover/gerbil-software" },
   },
   {
-    title: "Cozy Cubes",
+    title: "CozyCubes",
     date: "Jan 2026",
     links: {
       repo: "https://github.com/bemndy/cozycubes",
@@ -81,6 +87,7 @@ const projects = [
   {
     title: "Sentiment Analysis",
     date: "Dec 2024",
+    page: "/work/sentiment",
     links: { repo: "https://github.com/bemndy/pg-sentiment-analysis" },
   },
 ]
@@ -118,7 +125,7 @@ function Hero () {
                 ease: "power1.out",
                 scrollTrigger: {
                     trigger: ".sections-wrapper",
-                    start: "top 65%",
+                    start: "top 92%",
                     toggleActions: "play none none reverse",
                 }
             }
@@ -141,7 +148,7 @@ function Hero () {
                     clearProps: "opacity,transform",
                     scrollTrigger: {
                         trigger: block,
-                        start: "top 65%",
+                        start: "top 92%",
                         toggleActions: "play none none reverse",
                     }
                 }
@@ -153,27 +160,47 @@ function Hero () {
           <div className="page-fold">
           <div className="intro-container">
             <div className="intro-headline">
-              <h1 className="greeting-header">brandon e martinez</h1>
-              {/* <h1 className="greeting-header">swe, ai solutions</h1> */}
-              <h1 className="greeting-header" style={{ fontStyle: 'italic' }}>cs @notredame</h1>
-              <h1 className="greeting-header">based in philadelphia</h1>
-              <h1 className="greeting-header">bem&copy;2026</h1>
-              <h1 className="greeting-header">◼</h1>
+              <h1 className="greeting-header">
+                <Marked kind="underline" delay={0.4}>brandon e martinez</Marked>
+              </h1>
+              <p className="greeting-header">
+                cs @<Marked kind="circle" delay={0.9}>notredame</Marked>
+              </p>
+              <p className="greeting-header">based in philadelphia</p>
+              <p className="greeting-header greeting-sign">
+                bem&copy;2026 <Scribble kind="sparkle" delay={1.4} className="greeting-sparkle" />
+              </p>
             </div>
             <div className="about-bio">
               <p>
-                I'm an aspiring software engineer based in Philadelphia, PA, building things
-                somewhere between cubing and music, like{' '}
-                <a href="https://cozy1.1.brandonemartinez.com" target="_blank" rel="noopener noreferrer">CozyCubes</a>{' '}
-                and Samplicity.
+                I'm a software engineer who builds end to end, from backend
+                services and data pipelines to the interfaces people actually
+                use. I like working close to the hardware, in systems and
+                robotics code, and I care just as much about how the finished
+                thing looks and feels.
               </p>
             </div>
           </div>
+          <a
+            className="fold-cue"
+            href="#work"
+            aria-label="Skip to work experience"
+            onClick={(e) => {
+              // Scroll without touching the URL, so the router never sees a
+              // hash change.
+              e.preventDefault()
+              const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+              document.getElementById('work')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' })
+            }}
+          >
+            <span className="fold-cue-label">the work</span>
+            <Scribble kind="arrow" delay={1.8} className="fold-cue-arrow" />
+          </a>
           </div>
-          <div className="sections-wrapper">
+          <div className="sections-wrapper" id="work">
 
             <div className="section-block">
-              <div className="section-title">Work Experience</div>
+              <SectionMark title="Work experience" caption="Experience" />
               <div className="section-list">
                 {workExperience.map((item, i) => (
                   <div className="work-entry" key={i}>
@@ -188,18 +215,21 @@ function Hero () {
               </div>
             </div>
 
+            <Divider at={0.72} />
+
             <div className="section-block">
-              <div className="section-title">Selected Works</div>
+              <SectionMark title="Selected works" caption="Selected Works" />
               <div className="section-list">
                 {projects.map((project, i) => {
                   const href = primaryHref(project.links)
                   const nameClass = 'project-row-name' + (project.keepCase ? ' keep-case' : '')
                   return (
                   <div className="project-row" key={i}>
-                    <span className="project-row-index">{String(i + 1).padStart(2, '0')}</span>
-                    {href
-                      ? <a className={nameClass} href={href} target="_blank" rel="noopener noreferrer">{project.title}</a>
-                      : <span className={nameClass}>{project.title}</span>}
+                    {SHOW_PROJECT_PAGES && project.page
+                      ? <Link className={nameClass} to={project.page}>{project.title}</Link>
+                      : href
+                        ? <a className={nameClass} href={href} target="_blank" rel="noopener noreferrer">{project.title}</a>
+                        : <span className={nameClass}>{project.title}</span>}
                     <span className="project-row-date">{project.date}</span>
                   </div>
                   )
@@ -207,10 +237,16 @@ function Hero () {
               </div>
             </div>
 
-            <div className="section-block">
-              <div className="section-title" style={{ margin: '0rem 0 1rem 0' }}>Listening</div>
-              <NowPlaying />
-            </div>
+            {SHOW_LISTENING && (
+              <>
+                <Divider at={0.28} />
+
+                <div className="section-block">
+                  <SectionMark title="Currently listening to" caption="Currently Listening To" />
+                  <NowPlaying />
+                </div>
+              </>
+            )}
 
           </div>
       </div>

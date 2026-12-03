@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Divider } from '../Scribble/Scribble'
 import './Footer.css'
 
 const EMAIL = 'brandn.martinez5@gmail.com'
@@ -29,6 +30,7 @@ function CopyEmailLink() {
 export function StickyFooter() {
     return (
         <div className="footer-wrapper">
+            <Divider at={0.14} className="footer-divider" />
             <div className="footer-container">
                 <div className="social-container">
                     <ul className="footer-list">
@@ -73,7 +75,7 @@ export function StickyFooter() {
                     </ul>
                 </div>
                 <div className="credit-container">
-                    <div className="copyright">updated: 11/24/26</div>
+                    <div className="copyright">updated: 12/03/26</div>
                     <div className="copyright">bem&copy;2026</div>
                 </div>
             </div>

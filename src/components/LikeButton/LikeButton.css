@@ -37,8 +37,8 @@
 }
 
 .like-btn.liked .heart-icon {
-    fill: #ff6b9d;
-    stroke: #ff6b9d;
+    fill: var(--color-art);
+    stroke: var(--color-art);
 }
 
 .like-count {

@@ -15,9 +15,11 @@
 .music-logo {
     display: block;
     width: min(480px, 50vw);
+    /* Rendered as a halftone canvas (HalftoneImage), which has no intrinsic
+       size of its own: the photo is square, so keep the box square. */
+    aspect-ratio: 1 / 1;
     height: auto;
     max-height: var(--fold-room);
-    object-fit: contain;
     margin: 0 auto;
 }
 @media (max-width: 768px) {
@@ -28,18 +30,6 @@
 /* Song rows carry no date column, so drop the fourth track. */
 .music-wrapper .project-row {
     grid-template-columns: 1.75rem 1fr auto;
-}
-
-/* The pending marker for a piano entry with no recording behind it yet.
-   Mono and bracketed so it reads as a slot waiting to be filled rather than
-   as a track's metadata, and text-transform: none because .project-row
-   capitalises its cells — which would otherwise title-case the marker. */
-.piano-pending {
-    font-family: var(--font-mono);
-    font-size: var(--text-meta);
-    letter-spacing: 0.02em;
-    text-transform: none;
-    opacity: 0.45;
 }
 
 /* Play count beside the artist: mono and muted so it reads as metadata. */
@@ -61,7 +51,6 @@
     width: 100%;
     background: none;
     border: none;
-    border-bottom: 1px solid var(--color-rule);
     font: inherit;
     color: inherit;
     text-align: left;
@@ -82,4 +71,17 @@
     font-weight: 400;
     letter-spacing: 0.02em;
     text-transform: lowercase;
+}
+
+/* Divider centrepieces share one visual size (~190px wide, ~55-75px
+   tall): the equalizer, the piano and the boombox. */
+.scribble-divider-piece .mini-piano {
+    --w: 24px;
+    --h: 70px;
+}
+
+.ascii-eq {
+    font-size: 18px;
+    line-height: 1;
+    opacity: 1;
 }

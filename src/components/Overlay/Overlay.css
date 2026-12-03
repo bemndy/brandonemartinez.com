@@ -32,12 +32,12 @@
     50% { opacity: 1; transform: rotate(45deg) scale(1); background-color: var(--symbol-color-b); }
 }
 
-/* Pink mode: light theme is active */
-html:not(.dark) .preloader {
-    --bg-color-a: rgb(255, 77, 133);
-    --bg-color-b: rgb(75, 75, 75);
+/* Every theme: ground flashing to ink. */
+.preloader {
+    --bg-color-a: var(--color-ground);
+    --bg-color-b: var(--color-ground);
 }
-html:not(.dark) .preloader-symbol {
-    --symbol-color-a: rgb(75, 75, 75);
-    --symbol-color-b: rgb(255, 77, 133);
+.preloader-symbol {
+    --symbol-color-a: var(--color-art);
+    --symbol-color-b: var(--color-ink);
 }

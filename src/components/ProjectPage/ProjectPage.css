@@ -1,0 +1,94 @@
+.project-page {
+    width: var(--content-width);
+    max-width: var(--content-max);
+    margin: 0 auto var(--section-gap);
+    padding-top: var(--fold-top);
+    display: flex;
+    flex-direction: column;
+    gap: var(--section-gap);
+}
+
+.project-head {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+
+
+.project-title {
+    /* Same as the section titles elsewhere on the site. */
+    font-family: var(--font-header);
+    font-size: var(--text-title);
+    font-weight: var(--font-serif-weight);
+    line-height: 1.1;
+    letter-spacing: 0.02em;
+    color: var(--color-text);
+}
+
+.project-repo {
+    font-family: var(--font-mono);
+    font-size: var(--text-chrome);
+    font-weight: 500;
+    text-transform: uppercase;
+    white-space: nowrap;
+    align-self: flex-start;
+}
+
+.project-repo:hover {
+    background-color: var(--color-ink);
+    color: var(--color-ground);
+}
+
+.project-title.keep-case {
+    text-transform: none;
+}
+
+
+
+
+
+
+
+
+/* Small mono labels used inside the live demos. */
+.demo-label {
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink);
+}
+
+/* Buttons inside the demos: outlined, flipping to ink on hover. */
+.demo-button {
+    appearance: none;
+    background: none;
+    border: 1px solid var(--color-ink);
+    color: var(--color-ink);
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.45rem 0.8rem;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: background-color 0.08s, color 0.08s;
+}
+
+.demo-button:hover,
+.demo-button[aria-pressed='true'] {
+    background: var(--color-ink);
+    color: var(--color-ground);
+}
+
+.demo-button:focus-visible {
+    outline: 1px solid var(--color-ink);
+    outline-offset: 3px;
+}
+
+@media (max-width: 768px) {
+    .project-page {
+        width: var(--content-width-mobile);
+    }
+}

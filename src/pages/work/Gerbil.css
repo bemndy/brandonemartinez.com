@@ -1,0 +1,76 @@
+.gb-writeup {
+    display: flex;
+    flex-direction: column;
+    /* Drawings get a full section's breathing room. */
+    gap: var(--section-gap);
+}
+
+.urdf {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.urdf-title {
+    font-family: var(--font-header);
+    font-size: var(--text-title);
+    font-weight: var(--font-serif-weight);
+}
+
+.urdf figure {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+
+.urdf figcaption,
+.urdf-tree {
+    font-family: var(--font-mono);
+    font-size: var(--text-small);
+    color: var(--color-ink);
+}
+
+.urdf-tree {
+    margin: 0;
+    line-height: 1.55;
+    overflow-x: auto;
+}
+
+.urdf-svg {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    fill: none;
+    stroke: var(--color-art);
+    stroke-width: 2.4;
+    stroke-linejoin: round;
+}
+
+.urdf-svg text {
+    fill: var(--color-ink);
+    stroke: none;
+    font-family: var(--font-mono);
+    font-size: 19px;
+}
+
+.urdf-deck { stroke-width: 3; }
+.urdf-part { fill: var(--color-ground); }
+.urdf-solid { fill: var(--color-art); }
+.urdf-dashed,
+.urdf-hidden { stroke-dasharray: 6 5; }
+.urdf-hidden { stroke-width: 1.6; }
+.urdf-footprint { stroke-dasharray: 3 7; stroke-width: 1.6; }
+.urdf-ground { stroke-dasharray: 10 6; stroke-width: 1.6; }
+.urdf-scan { stroke-dasharray: 2 6; stroke-width: 1.6; }
+.urdf-axes line { stroke-width: 2; }
+.urdf-svg .urdf-in { font-size: 17px; }
+
+.urdf-leader polyline { stroke-width: 1.2; }
+.urdf-leader circle { fill: var(--color-art); stroke: none; }
+
+/* Paragraphs that follow each other sit closer than text and drawings. */
+.gb-writeup p + p {
+    margin-top: calc(2rem - var(--section-gap));
+}

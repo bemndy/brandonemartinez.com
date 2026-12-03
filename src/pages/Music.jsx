@@ -2,44 +2,18 @@ import { useEffect, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import NowPlaying from '../components/NowPlaying/NowPlaying';
-import WeekInSound from '../components/WeekInSound/WeekInSound';
 import SectionMark from '../components/SectionMark/SectionMark';
 import MiniPiano from '../components/MiniPiano/MiniPiano';
+import { Divider, BoomboxDoodle } from '../components/Scribble/Scribble';
+import HalftoneImage from '../components/HalftoneImage/HalftoneImage';
+import AsciiEqualizer from '../components/AsciiEqualizer/AsciiEqualizer';
 import './Music.css'
 
 gsap.registerPlugin(ScrollTrigger)
 
-/*
- * Piano recordings.
- *
- * Deliberately a data array rather than markup: the only thing standing
- * between this section and the real thing is the audio, so adding a recording
- * should be one line here and nothing else. An entry with an `href` renders as
- * a link with its duration; an entry without one renders the pending marker
- * instead, which is honest about the fact that nothing is there yet rather
- * than quietly shipping a dead link.
- *
- * Titles only — no invented links, no invented durations.
- */
 /* Section art. Kept as constants so the box-drawing alignment survives
    formatting: every line in a piece is the same width. */
-const CASSETTE_ART = [
-    '╭────────────────╮',
-    '│ ◉ ┄┄┄┄┄┄┄┄┄┄ ◉ │',
-    '╰──╱──────────╲──╯',
-].join('\n');
 
-const EQ_ART = [
-    '   ▖ ▗   ▖ ',
-    ' ▗ ▌ █ ▖ ▌ ',
-    ' █ █ █ █ █▖',
-].join('\n');
-
-const READ_ART = [
-    '  ·  ✦    · ',
-    ' ✧   ·  ✦   ',
-    '   ·    ✧  ·',
-].join('\n');
 
 /*
  * How many of the week's tracks the section shows before it is asked for the
@@ -53,26 +27,6 @@ const READ_ART = [
  * counted them and the fold says how many there are.
  */
 const WEEK_TRACKS_SHOWN = 5;
-
-const pianoRecordings = [
-    { title: 'Untitled improvisation' },
-    { title: 'Late night voicings' },
-    { title: 'Something slower' },
-];
-
-function PianoEntry({ title, href, duration, rank }) {
-    return (
-        <div className="project-row">
-            <span className="project-row-index">{String(rank).padStart(2, '0')}</span>
-            {href
-                ? <a className="project-row-name" href={href} target="_blank" rel="noopener noreferrer">{title}</a>
-                : <span className="project-row-name">{title}</span>}
-            {href
-                ? <span className="project-row-cat">{duration}</span>
-                : <span className="project-row-cat piano-pending">[ recording pending ]</span>}
-        </div>
-    );
-}
 
 function SongEntry({ title, artist, songUrl, plays, rank }) {
     return (
@@ -150,7 +104,7 @@ function Music() {
                 ease: "power1.out",
                 scrollTrigger: {
                     trigger: ".sections-wrapper",
-                    start: "top 65%",
+                    start: "top 92%",
                     toggleActions: "play none none reverse",
                 }
             }
@@ -173,7 +127,7 @@ function Music() {
                     clearProps: "opacity,transform",
                     scrollTrigger: {
                         trigger: block,
-                        start: "top 65%",
+                        start: "top 92%",
                         toggleActions: "play none none reverse",
                     }
                 }
@@ -188,25 +142,29 @@ function Music() {
         <div className="music-wrapper">
             <div className="music-container">
                 <div className="page-fold">
-                    <img src="/images/vinyl2.png" alt="a vinyl record" className="music-logo"/>
+                    <HalftoneImage src="/images/vinyl2.png" alt="a record player, printed as a halftone" className="music-logo" />
                 </div>
                 <div className="sections-wrapper">
+                    {/* Each section's art lives in the divider above it, so
+                        the headings below are plain text. */}
+                    <Divider at={0.5}>
+                        <AsciiEqualizer />
+                    </Divider>
                     <div className="section-block">
-                        <SectionMark
-                            title="Listening now"
-                            art={EQ_ART}
-                            caption="listening"
-                            sub="right now"
-                        />
+                        <SectionMark title="Currently listening to" caption="Currently Listening To" />
                         <NowPlaying />
                     </div>
+                    <Divider at={0.62}>
+                        <MiniPiano />
+                    </Divider>
                     <div className="section-block">
-                        <SectionMark
-                            title="Tracks this week"
-                            art={CASSETTE_ART}
-                            caption="on repeat"
-                            sub={week.range === 'week' ? 'the past 7 days' : 'the past 4 weeks'}
-                        />
+                        <SectionMark title="Tapes" caption="Tapes" />
+                    </div>
+                    <Divider at={0.38}>
+                        <BoomboxDoodle />
+                    </Divider>
+                    <div className="section-block">
+                        <SectionMark title="Tracks this week" caption="On Repeat" />
                         <div className="section-list">
                             {visibleTracks.map((s, i) => (
                                 <SongEntry key={s.id ?? i} {...s} rank={i + 1} />
@@ -218,25 +176,6 @@ function Music() {
                                     onToggle={() => setAllTracks(v => !v)}
                                 />
                             )}
-                        </div>
-                    </div>
-                    <div className="section-block">
-                        <SectionMark
-                            title="What this week says"
-                            art={READ_ART}
-                            caption="the read"
-                            sub="patterns in the week"
-                        />
-                        <WeekInSound stats={week.stats} />
-                    </div>
-                    <div className="section-block">
-                        <SectionMark title="Piano" caption="at the keys" sub="press a key, or tab in and type">
-                            <MiniPiano />
-                        </SectionMark>
-                        <div className="section-list">
-                            {pianoRecordings.map((entry, i) => (
-                                <PianoEntry key={entry.title} {...entry} rank={i + 1} />
-                            ))}
                         </div>
                     </div>
                 </div>
