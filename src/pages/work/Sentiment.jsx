@@ -12,10 +12,15 @@ const NOTEBOOK_EXAMPLE = 'its hard to beat tide pods for convenience ive never h
 
 const pyStr = s => `'${s.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
 
+// Loaded from a CDN at click time rather than installed from npm: the npm
+// package drags in onnxruntime-node, whose install script fails on Linux CI
+// (it tries to download CUDA binaries). Only the browser build is needed.
+const TRANSFORMERS_URL = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js';
+
 let pipelinePromise = null;
 function loadPipeline() {
     if (!pipelinePromise) {
-        pipelinePromise = import('@huggingface/transformers').then(({ pipeline }) =>
+        pipelinePromise = import(/* @vite-ignore */ TRANSFORMERS_URL).then(({ pipeline }) =>
             pipeline('sentiment-analysis', 'Xenova/distilbert-base-uncased-finetuned-sst-2-english')
         );
         pipelinePromise.catch(() => { pipelinePromise = null; });
