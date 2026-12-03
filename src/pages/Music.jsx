@@ -9,18 +9,6 @@ import './Music.css'
 
 gsap.registerPlugin(ScrollTrigger)
 
-/*
- * Piano recordings.
- *
- * Deliberately a data array rather than markup: the only thing standing
- * between this section and the real thing is the audio, so adding a recording
- * should be one line here and nothing else. An entry with an `href` renders as
- * a link with its duration; an entry without one renders the pending marker
- * instead, which is honest about the fact that nothing is there yet rather
- * than quietly shipping a dead link.
- *
- * Titles only — no invented links, no invented durations.
- */
 /* Section art. Kept as constants so the box-drawing alignment survives
    formatting: every line in a piece is the same width. */
 const CASSETTE_ART = [
@@ -54,22 +42,29 @@ const READ_ART = [
  */
 const WEEK_TRACKS_SHOWN = 5;
 
-const pianoRecordings = [
-    { title: 'Untitled improvisation' },
-    { title: 'Late night voicings' },
-    { title: 'Something slower' },
-];
+/*
+ * Piano recordings.
+ *
+ * Empty until there is audio to point at. Three invented titles used to sit
+ * here behind a `[ recording pending ]` marker, which spent a quarter of the
+ * page on rows that did nothing: the playable keyboard in this section's mark
+ * is the part of it that works, and a list of recordings that aren't there yet
+ * only stands in front of it.
+ *
+ * Still a data array rather than markup, so a real recording stays one line
+ * — `{ title: 'Late night voicings', href: '/audio/late-night.mp3', duration: '2:14' }`
+ * — and the list below renders only once something is in it. Every entry
+ * carries its own href and duration: no invented links, no invented
+ * durations, and no slots standing in for them.
+ */
+const pianoRecordings = [];
 
 function PianoEntry({ title, href, duration, rank }) {
     return (
         <div className="project-row">
             <span className="project-row-index">{String(rank).padStart(2, '0')}</span>
-            {href
-                ? <a className="project-row-name" href={href} target="_blank" rel="noopener noreferrer">{title}</a>
-                : <span className="project-row-name">{title}</span>}
-            {href
-                ? <span className="project-row-cat">{duration}</span>
-                : <span className="project-row-cat piano-pending">[ recording pending ]</span>}
+            <a className="project-row-name" href={href} target="_blank" rel="noopener noreferrer">{title}</a>
+            <span className="project-row-cat">{duration}</span>
         </div>
     );
 }
@@ -233,11 +228,13 @@ function Music() {
                         <SectionMark title="Piano" caption="at the keys" sub="press a key, or tab in and type">
                             <MiniPiano />
                         </SectionMark>
-                        <div className="section-list">
-                            {pianoRecordings.map((entry, i) => (
-                                <PianoEntry key={entry.title} {...entry} rank={i + 1} />
-                            ))}
-                        </div>
+                        {pianoRecordings.length > 0 && (
+                            <div className="section-list">
+                                {pianoRecordings.map((entry, i) => (
+                                    <PianoEntry key={entry.title} {...entry} rank={i + 1} />
+                                ))}
+                            </div>
+                        )}
                     </div>
                 </div>
             </div>
