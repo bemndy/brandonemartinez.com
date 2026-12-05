@@ -84,4 +84,11 @@
     font-size: 18px;
     line-height: 1;
     opacity: 1;
+    transition: opacity 0.5s ease;
+}
+
+/* Nothing playing: the meter is still drawn, just stood down, so the divider
+   keeps its centrepiece instead of going blank. */
+.ascii-eq--idle {
+    opacity: 0.4;
 }
