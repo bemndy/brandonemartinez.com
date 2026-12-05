@@ -1,42 +1,10 @@
-import { useState, useEffect } from 'react';
+import { useNowPlaying } from '../../useNowPlaying';
 import './NowPlaying.css';
 
 function NowPlaying() {
-    const [track, setTrack] = useState(null);
-    const [loading, setLoading] = useState(true);
-
-    const fetchNowPlaying = () => {
-        fetch('/api/now-playing')
-            .then(r => r.json())
-            .then(data => {
-                setTrack(data.isPlaying ? data : null);
-                setLoading(false);
-            })
-            .catch(() => {
-                setTrack(null);
-                setLoading(false);
-            });
-    };
-
-    useEffect(() => {
-        fetchNowPlaying();
-        let interval = setInterval(fetchNowPlaying, 30000);
-
-        const handleVisibilityChange = () => {
-            if (document.hidden) {
-                clearInterval(interval);
-            } else {
-                fetchNowPlaying();
-                interval = setInterval(fetchNowPlaying, 30000);
-            }
-        };
-        document.addEventListener('visibilitychange', handleVisibilityChange);
-
-        return () => {
-            clearInterval(interval);
-            document.removeEventListener('visibilitychange', handleVisibilityChange);
-        };
-    }, []);
+    // The poll lives in useNowPlaying so this card and the equalizer above it
+    // always describe the same track off the same request.
+    const { loading, track } = useNowPlaying();
 
     if (loading) return null;
 
