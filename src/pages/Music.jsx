@@ -11,8 +11,27 @@ import './Music.css'
 
 gsap.registerPlugin(ScrollTrigger)
 
-/* Section art. Kept as constants so the box-drawing alignment survives
-   formatting: every line in a piece is the same width. */
+/*
+ * Section art. Kept as constants so the box-drawing alignment survives
+ * formatting: every line in a piece is the same width.
+ *
+ * One tile per section: the same seven-wide frame every time, with only the
+ * payload inside it changing, so the three marks read as one set rather than
+ * as three unrelated drawings. The payload is plain ASCII on purpose - a
+ * speaker, a cassette window, a chart - so nothing depends on a mono font
+ * carrying a particular geometric glyph at 11px.
+ */
+const MARK_NOW_PLAYING = `┌───────┐
+│  o))  │
+└───────┘`;
+
+const MARK_TAPES = `┌───────┐
+│ [o o] │
+└───────┘`;
+
+const MARK_ON_REPEAT = `┌───────┐
+│ 1 2 3 │
+└───────┘`;
 
 
 /*
@@ -145,26 +164,28 @@ function Music() {
                     <HalftoneImage src="/images/vinyl2.png" alt="a record player, printed as a halftone" className="music-logo" />
                 </div>
                 <div className="sections-wrapper">
-                    {/* Each section's art lives in the divider above it, so
-                        the headings below are plain text. */}
+                    {/* Two pieces of art per section, doing different jobs:
+                        the divider above it carries the large centrepiece,
+                        the heading carries a small tile that names the
+                        section. */}
                     <Divider at={0.5}>
                         <AsciiEqualizer />
                     </Divider>
                     <div className="section-block">
-                        <SectionMark title="Currently listening to" caption="Currently Listening To" />
+                        <SectionMark title="Currently listening to" art={MARK_NOW_PLAYING} caption="Currently Listening To" />
                         <NowPlaying />
                     </div>
                     <Divider at={0.62}>
                         <MiniPiano />
                     </Divider>
                     <div className="section-block">
-                        <SectionMark title="Tapes" caption="Tapes" />
+                        <SectionMark title="Tapes" art={MARK_TAPES} caption="Tapes" />
                     </div>
                     <Divider at={0.38}>
                         <BoomboxDoodle />
                     </Divider>
                     <div className="section-block">
-                        <SectionMark title="Tracks this week" caption="On Repeat" />
+                        <SectionMark title="Tracks this week" art={MARK_ON_REPEAT} caption="On Repeat" />
                         <div className="section-list">
                             {visibleTracks.map((s, i) => (
                                 <SongEntry key={s.id ?? i} {...s} rank={i + 1} />
