@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { whenRevealed } from '../Preloader/Preloader';
+import HalftoneCanvas, { HalftoneReveal } from '../HalftoneCanvas/HalftoneCanvas';
 import './Scribble.css';
 
 /*
@@ -59,6 +60,24 @@ const MARKS = {
     strike: {
         viewBox: '0 0 200 20',
         paths: ['M2 12 C 50 8, 120 13, 198 7'],
+    },
+    // A box drawn quickly, twice: the second pass never lands on the first,
+    // and both overshoot their corners.
+    box: {
+        viewBox: '0 0 200 60',
+        paths: [
+            'M10 8 C 70 5, 140 7, 196 6 C 197 22, 195 38, 194 54 C 130 56, 66 54, 4 55 C 6 40, 5 22, 8 3',
+            'M2 12 C 64 10, 136 13, 198 10 C 192 26, 196 40, 191 58 C 126 52, 70 57, 9 51 C 10 38, 8 24, 12 9',
+        ],
+    },
+    // A pen asterisk: three strokes through roughly the same middle.
+    asterisk: {
+        viewBox: '0 0 40 40',
+        paths: [
+            'M20 3 C 21 14, 19 26, 20 37',
+            'M5 11 C 15 16, 25 23, 35 29',
+            'M35 10 C 25 16, 14 23, 5 30',
+        ],
     },
 };
 
@@ -123,8 +142,10 @@ export function Scribble({ kind, delay, className }) {
 /*
  * A section divider: a hand-drawn rule with a centrepiece placed `at` a
  * fraction of the way across (0..1), drawn left to right. The centrepiece is
- * a small pen loop, or whatever is passed as children (ASCII art, the piano).
- * Children stay interactive, so only the loop is hidden from screen readers.
+ * a small pen loop, or whatever is passed as children (the halftone pieces on
+ * the music page). Halftone children grow in once the rules start drawing, so
+ * the piece and its lines arrive together (HalftoneReveal). Children stay
+ * interactive, so only the loop is hidden from screen readers.
  */
 export function Divider({ at = 0.5, className = '', children }) {
     const [ref, drawn] = useDrawOnView();
@@ -134,7 +155,11 @@ export function Divider({ at = 0.5, className = '', children }) {
                 <MarkSvg kind="ruleLeft" stretch drawn={drawn} />
             </span>
             {children
-                ? <span className="scribble-divider-piece">{children}</span>
+                ? (
+                    <span className="scribble-divider-piece">
+                        <HalftoneReveal.Provider value={drawn}>{children}</HalftoneReveal.Provider>
+                    </span>
+                )
                 : (
                     <span className="scribble-divider-loop" aria-hidden="true">
                         <MarkSvg kind="loop" drawn={drawn} delay={0.45} />
@@ -160,103 +185,75 @@ export function Marked({ kind = 'underline', delay, children }) {
 export default Scribble;
 
 /* ------------------------------------------------------------------ */
-/* Hand-drawn boombox with halftone shading.                           */
+/* Earbuds, printed as a halftone.                                      */
 /* ------------------------------------------------------------------ */
 
-// A pen circle: a little radius wobble and a short overshoot past the start,
-// the way a circle drawn in one stroke actually closes.
-function penCircle(cx, cy, r, seed = 1) {
-    const pts = [];
-    const steps = 56;
-    for (let i = 0; i <= steps + 3; i++) {
-        const t = (i / steps) * Math.PI * 2 - 0.4;
-        const wob = 1 + 0.035 * Math.sin(i * 1.7 + seed) + 0.02 * Math.cos(i * 2.9 + seed * 2);
-        pts.push([cx + Math.cos(t) * r * wob, cy + Math.sin(t) * r * wob]);
+// The drawing, in a 160 x 120 box: two stemmed earbuds leaning toward each
+// other, each drawn upright around its own origin (the middle of the head)
+// and then placed and tilted. Outlines print as a row of mid-size dots; the
+// fills are the shading under them.
+const BUDS_W = 160;
+const BUDS_H = 120;
+const BUDS = [
+    { x: 50, y: 32, tilt: 0.42, flip: false },
+    { x: 110, y: 32, tilt: -0.42, flip: true },
+];
+const BUD_HEAD_R = 21;
+const BUD_STEM = { x: -6, y: 6, w: 15, h: 72, r: 7.5 };
+
+const paintEarbuds = (ctx, w, h) => {
+    const s = Math.min(w / BUDS_W, h / BUDS_H);
+    ctx.translate((w - BUDS_W * s) / 2, (h - BUDS_H * s) / 2);
+    ctx.scale(s, s);
+    const ink = a => `rgba(0,0,0,${a})`;
+    ctx.lineWidth = 2.6;
+    ctx.lineCap = ctx.lineJoin = 'round';
+
+    for (const { x, y, tilt, flip } of BUDS) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(tilt);
+        // Mirror the right bud so its stem and speaker face the other way.
+        if (flip) ctx.scale(-1, 1);
+
+        const head = new Path2D();
+        head.arc(0, 0, BUD_HEAD_R, 0, Math.PI * 2);
+        const stem = new Path2D();
+        stem.roundRect(BUD_STEM.x, BUD_STEM.y, BUD_STEM.w, BUD_STEM.h, BUD_STEM.r);
+
+        // Shell: lit from above, a little darker toward the bottom.
+        const shade = ctx.createLinearGradient(0, -BUD_HEAD_R, 0, BUD_STEM.y + BUD_STEM.h);
+        shade.addColorStop(0, ink(0.08));
+        shade.addColorStop(1, ink(0.3));
+        ctx.strokeStyle = ink(0.85);
+        ctx.fillStyle = shade;
+        ctx.fill(stem);
+        ctx.stroke(stem);
+        // The head sits over the top of the stem: knock out what's under it
+        // first so the stem's outline doesn't show through.
+        ctx.fillStyle = '#fff';
+        ctx.fill(head);
+        ctx.fillStyle = shade;
+        ctx.fill(head);
+
+        // Speaker mesh, facing inward, and the mic tip at the stem's end.
+        ctx.fillStyle = ink(0.6);
+        ctx.beginPath();
+        ctx.ellipse(-11, -4, 4.5, 6.5, 0.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.roundRect(BUD_STEM.x, BUD_STEM.y + BUD_STEM.h - 9, BUD_STEM.w, 9, [0, 0, BUD_STEM.r, BUD_STEM.r]);
+        ctx.fill();
+
+        ctx.stroke(head);
+        ctx.restore();
     }
-    return 'M' + pts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(' L');
-}
+};
 
-// Halftone dots inside a circle. tone(d) maps 0 (centre) .. 1 (rim) to 0..1.
-function halftoneDisc(cx, cy, r, tone, pitch = 4.2) {
-    const dots = [];
-    for (let y = cy - r; y <= cy + r; y += pitch) {
-        for (let x = cx - r; x <= cx + r; x += pitch) {
-            const d = Math.hypot(x - cx, y - cy) / r;
-            if (d > 0.92) continue;
-            const rad = (pitch * 0.5) * Math.sqrt(tone(d));
-            if (rad > 0.25) dots.push([x, y, rad]);
-        }
-    }
-    return dots;
-}
-
-// Halftone dots in a box, tone(u, v) with u, v in 0..1.
-function halftoneBox(x0, y0, w, h, tone, pitch = 4) {
-    const dots = [];
-    for (let y = y0 + pitch / 2; y < y0 + h; y += pitch) {
-        for (let x = x0 + pitch / 2; x < x0 + w; x += pitch) {
-            const rad = (pitch * 0.5) * Math.sqrt(tone((x - x0) / w, (y - y0) / h));
-            if (rad > 0.25) dots.push([x, y, rad]);
-        }
-    }
-    return dots;
-}
-
-// Speaker cone: dark rim, light middle, dense dust cap.
-const coneTone = d => (d < 0.22 ? 0.85 : 0.12 + 0.6 * Math.pow((d - 0.22) / 0.7, 1.4));
-
-const BOOMBOX = (() => {
-    const strokes = [
-        // handle (outer, inner)
-        'M66 34 C 66 14, 76 9, 110 9 C 144 9, 154 14, 154 34',
-        'M78 34 C 78 21, 86 19, 110 19 C 134 19, 142 21, 142 34',
-        // antenna
-        'M190 33 C 196 22, 203 12, 214 3',
-        // body
-        'M15 35 C 70 33, 150 36, 205 34 C 211 34, 213 38, 213 44 C 214 72, 212 100, 213 116 C 213 123, 209 126, 202 126 C 140 127, 80 125, 19 126 C 12 126, 8 123, 8 116 C 7 92, 9 62, 8 42 C 8 37, 10 35, 15 35',
-        // top panel rule
-        'M10 52 C 70 51, 150 53, 212 51',
-        // buttons
-        'M24 43 L 33 43', 'M39 43 L 48 43', 'M54 43 L 63 43',
-        // tuner window
-        'M150 40 C 165 39, 180 41, 196 40 C 196 43, 196 45, 196 47 C 180 48, 165 46, 150 47 C 150 45, 150 42, 150 40',
-        // speakers
-        penCircle(52, 89, 29, 1),
-        penCircle(168, 89, 29, 4),
-        // cassette window + reels
-        'M89 70 C 104 69, 118 71, 131 70 C 132 82, 131 95, 132 106 C 118 107, 103 105, 89 106 C 88 94, 90 82, 89 70',
-        penCircle(101, 86, 5.5, 2),
-        penCircle(119, 86, 5.5, 3),
-        'M96 98 C 105 97, 115 99, 124 98',
-    ];
-    const dots = [
-        ...halftoneDisc(52, 89, 29, coneTone),
-        ...halftoneDisc(168, 89, 29, coneTone),
-        // a light screen across the cassette window, darker at the bottom
-        ...halftoneBox(91, 72, 39, 32, (u, v) => (Math.hypot(u * 39 - 10, v * 32 - 14) < 7.5 || Math.hypot(u * 39 - 28, v * 32 - 14) < 7.5) ? 0 : 0.06 + 0.22 * v, 3.4),
-    ];
-    return { strokes, dots };
-})();
-
-export function BoomboxDoodle({ className = '' }) {
-    const [ref, drawn] = useDrawOnView();
+export function EarbudsDoodle({ className = '' }) {
     return (
-        <span ref={ref} className={`boombox-doodle ${className}`}>
-            <svg
-                className={`scribble scribble--boombox ${drawn ? 'is-drawn' : ''}`}
-                viewBox="0 0 220 132"
-                aria-hidden="true"
-                focusable="false"
-            >
-                <g className="boombox-dots">
-                    {BOOMBOX.dots.map(([x, y, r], i) => (
-                        <circle key={i} cx={x.toFixed(1)} cy={y.toFixed(1)} r={r.toFixed(2)} />
-                    ))}
-                </g>
-                {BOOMBOX.strokes.map((d, i) => (
-                    <path key={i} d={d} pathLength="1" style={{ transitionDelay: `${i * 0.07}s` }} />
-                ))}
-            </svg>
+        <span className={`earbuds-doodle ${className}`}>
+            <HalftoneCanvas paint={paintEarbuds} cell={2.5} />
         </span>
     );
 }

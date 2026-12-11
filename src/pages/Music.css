@@ -74,14 +74,17 @@
 }
 
 /* Divider centrepieces share one visual size (~190px wide, ~55-75px
-   tall): the equalizer, the piano and the boombox. */
+   tall): the equalizer, the piano and the earbuds. */
 .scribble-divider-piece .mini-piano {
-    --w: 24px;
-    --h: 70px;
+    --w: 21px;
+    --h: 60px;
 }
 
-.ascii-eq {
-    font-size: 18px;
-    line-height: 1;
-    opacity: 1;
+.halftone-eq {
+    display: inline-block;
+    line-height: 0;
+}
+
+.halftone-eq .halftone-canvas {
+    display: block;
 }

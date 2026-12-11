@@ -4,16 +4,12 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import NowPlaying from '../components/NowPlaying/NowPlaying';
 import SectionMark from '../components/SectionMark/SectionMark';
 import MiniPiano from '../components/MiniPiano/MiniPiano';
-import { Divider, BoomboxDoodle } from '../components/Scribble/Scribble';
+import { Divider, EarbudsDoodle } from '../components/Scribble/Scribble';
 import HalftoneImage from '../components/HalftoneImage/HalftoneImage';
 import AsciiEqualizer from '../components/AsciiEqualizer/AsciiEqualizer';
 import './Music.css'
 
 gsap.registerPlugin(ScrollTrigger)
-
-/* Section art. Kept as constants so the box-drawing alignment survives
-   formatting: every line in a piece is the same width. */
-
 
 /*
  * How many of the week's tracks the section shows before it is asked for the
@@ -28,7 +24,11 @@ gsap.registerPlugin(ScrollTrigger)
  */
 const WEEK_TRACKS_SHOWN = 5;
 
-function SongEntry({ title, artist, songUrl, plays, rank }) {
+// The Tapes section, and the piano divider that introduces it. Hidden for
+// now; flip to true to bring both back.
+const SHOW_TAPES = false;
+
+function SongEntry({ title, artist, songUrl, plays, rank, days }) {
     return (
         <div className="project-row">
             <span className="project-row-index">{String(rank).padStart(2, '0')}</span>
@@ -37,7 +37,9 @@ function SongEntry({ title, artist, songUrl, plays, rank }) {
                 : <span className="project-row-name">{title}</span>}
             <span className="project-row-cat">
                 {artist}
-                {plays > 1 && <span className="song-plays" title={`${plays} plays this week`}> ×{plays}</span>}
+                {plays != null && (
+                    <span className="song-plays" title={`${plays} play${plays === 1 ? '' : 's'} in the past ${days} days`}> ×{plays}</span>
+                )}
             </span>
         </div>
     );
@@ -66,7 +68,7 @@ function TrackFold({ hidden, expanded, onToggle }) {
 }
 
 function Music() {
-    const [week, setWeek] = useState({ tracks: [], stats: null, range: 'week' });
+    const [week, setWeek] = useState({ tracks: [], stats: null, range: 'week', windowDays: 7 });
     const [allTracks, setAllTracks] = useState(false);
 
     // One request feeds both the track list and the analysis, so they always
@@ -74,7 +76,12 @@ function Music() {
     useEffect(() => {
         fetch('/api/recent-tracks')
             .then(r => r.json())
-            .then(data => setWeek({ tracks: data.tracks ?? [], stats: data.stats ?? null, range: data.range ?? 'week' }))
+            .then(data => setWeek({
+                tracks: data.tracks ?? [],
+                stats: data.stats ?? null,
+                range: data.range ?? 'week',
+                windowDays: data.windowDays ?? 7,
+            }))
             .catch(() => {});
     }, []);
 
@@ -154,20 +161,14 @@ function Music() {
                         <SectionMark title="Currently listening to" caption="Currently Listening To" />
                         <NowPlaying />
                     </div>
-                    <Divider at={0.62}>
-                        <MiniPiano />
-                    </Divider>
-                    <div className="section-block">
-                        <SectionMark title="Tapes" caption="Tapes" />
-                    </div>
                     <Divider at={0.38}>
-                        <BoomboxDoodle />
+                        <EarbudsDoodle />
                     </Divider>
                     <div className="section-block">
-                        <SectionMark title="Tracks this week" caption="On Repeat" />
+                        <SectionMark title="Most played this week" caption="On Repeat" />
                         <div className="section-list">
                             {visibleTracks.map((s, i) => (
-                                <SongEntry key={s.id ?? i} {...s} rank={i + 1} />
+                                <SongEntry key={s.id ?? i} {...s} rank={i + 1} days={week.windowDays} />
                             ))}
                             {(hiddenTracks > 0 || allTracks) && (
                                 <TrackFold
@@ -178,6 +179,16 @@ function Music() {
                             )}
                         </div>
                     </div>
+                    {SHOW_TAPES && (
+                        <>
+                            <Divider at={0.62}>
+                                <MiniPiano />
+                            </Divider>
+                            <div className="section-block">
+                                <SectionMark title="Tapes" caption="Tapes" />
+                            </div>
+                        </>
+                    )}
                 </div>
             </div>
         </div>

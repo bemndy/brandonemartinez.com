@@ -161,14 +161,14 @@ function Hero () {
           <div className="intro-container">
             <div className="intro-headline">
               <h1 className="greeting-header">
-                <Marked kind="underline" delay={0.4}>brandon e martinez</Marked>
+                brandon e martinez
               </h1>
               <p className="greeting-header">
-                cs @<Marked kind="circle" delay={0.9}>notredame</Marked>
+                cs @<Marked kind="box" delay={0.9}>notredame</Marked>
               </p>
               <p className="greeting-header">based in philadelphia</p>
               <p className="greeting-header greeting-sign">
-                bem&copy;2026 <Scribble kind="sparkle" delay={1.4} className="greeting-sparkle" />
+                bem&copy;2026 <Scribble kind="asterisk" delay={1.4} className="greeting-sparkle" />
               </p>
             </div>
             <div className="about-bio">

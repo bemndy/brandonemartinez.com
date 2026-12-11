@@ -113,38 +113,29 @@
     margin: 0;
 }
 
-/* Hand-drawn boombox: strokes draw in one after another, then the halftone
-   shading fades in under them. */
-.boombox-doodle {
+/* Earbuds, printed as a halftone (HalftoneCanvas). */
+.earbuds-doodle {
     display: inline-block;
-    /* ~99px tall: the drawing is mostly outline, so it needs a little more
-       size than the piano and equalizer to carry the same weight. */
-    width: 165px;
     line-height: 0;
 }
 
-.boombox-doodle .scribble {
-    width: 100%;
-    height: auto;
-    overflow: visible;
+.earbuds-doodle .halftone-canvas {
+    display: block;
+    width: 112px;
+    height: 84px;
 }
 
-.scribble--boombox path {
-    /* Drawn at half size now, so a heavier pen in viewBox units keeps the
-       line weight matching the dividers. */
-    stroke-width: 2.3;
-    transition-duration: 0.55s;
+.marked--box > .scribble {
+    left: -2%;
+    width: 106%;
+    top: 2%;
+    height: 96%;
 }
 
-.boombox-dots circle {
-    fill: var(--color-art);
+.scribble--box path {
+    stroke-width: 1.8;
 }
 
-.boombox-dots {
-    opacity: 0;
-    transition: opacity 0.8s ease 1.1s;
-}
-
-.scribble--boombox.is-drawn .boombox-dots {
-    opacity: 1;
+.scribble--asterisk path {
+    stroke-width: 2.6;
 }
