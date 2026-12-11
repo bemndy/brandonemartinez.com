@@ -1,17 +1,20 @@
-import { clearCachedAccessToken, getAccessToken, setCacheHeaders, setNoCacheHeaders } from './_spotify.js';
+import { clearCachedAccessToken, setCacheHeaders, setNoCacheHeaders } from './_spotify.js';
+import { fetchRecentlyPlayed, hasPlayLog, oldestPlay, readPlays, recordPlays, toTrack } from './_plays.js';
 
 /**
- * The past week of listening, aggregated from recently-played.
+ * The most played songs of the past week, with how many times each was
+ * played.
  *
  * Spotify's top-tracks endpoint has no one-week range (short_term is roughly
- * four weeks), so the week is built from play history instead: every play in
- * the last seven days, grouped by track and ranked by play count. Spotify only
- * returns the most recent 50 plays, so on a heavy week this is "the last 50
- * plays" rather than the full seven days — `plays` in the response says how
- * many were counted.
+ * four weeks) and carries no play counts, so the week is counted from play
+ * history instead: every play in the last WINDOW_DAYS, grouped by track and
+ * ranked by play count. Spotify only hands back the last 50 plays, so the
+ * history comes from the play log in Redis (see _plays.js), which every call
+ * here tops up first. Without a log configured it falls back to counting
+ * those 50 alone.
  *
  * The same plays feed the listening analysis (hour-of-day histogram, repeat
- * and variety rates), so the page makes one request for both sections.
+ * and variety rates), so the page makes one request for both.
  *
  * Needs the user-read-recently-played scope. A refresh token minted before
  * that scope was added gets a 401/403 here; rather than an empty section, the
@@ -20,7 +23,9 @@ import { clearCachedAccessToken, getAccessToken, setCacheHeaders, setNoCacheHead
 const CACHE_MAX_AGE_S = 10 * 60;
 const CACHE_SWR_S = 60 * 60;
 
-const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+/** The window counted, in days. Anything up to 30 works (the log keeps 30). */
+const WINDOW_DAYS = 7;
+const DAY_MS = 24 * 60 * 60 * 1000;
 const MAX_TRACKS = 10;
 
 // Hours are bucketed in the owner's local time, not the server's (UTC) or the
@@ -28,37 +33,28 @@ const MAX_TRACKS = 10;
 const OWNER_TZ = 'America/New_York';
 const hourFormat = new Intl.DateTimeFormat('en-US', { timeZone: OWNER_TZ, hour: 'numeric', hourCycle: 'h23' });
 
-const toTrack = (track) => ({
-    id: track.id,
-    title: track.name,
-    artist: track.artists.map(a => a.name).join(', '),
-    artistIds: track.artists.map(a => a.id),
-    songUrl: track.external_urls.spotify,
-});
-
-function summarize(items, now) {
-    const plays = items.filter(item => now - Date.parse(item.played_at) <= WEEK_MS);
-
+/** plays: [{ at (ms), track: { id, title, artist, songUrl, lead } }] */
+function summarize(plays) {
     const byTrack = new Map();
     const artistPlays = new Map();
     const hours = new Array(24).fill(0);
 
-    for (const { track, played_at } of plays) {
-        const entry = byTrack.get(track.id) ?? { ...toTrack(track), plays: 0, lastPlayed: 0 };
+    for (const { at, track } of plays) {
+        const entry = byTrack.get(track.id) ?? { ...track, plays: 0, lastPlayed: 0 };
         entry.plays += 1;
-        entry.lastPlayed = Math.max(entry.lastPlayed, Date.parse(played_at));
+        entry.lastPlayed = Math.max(entry.lastPlayed, at);
         byTrack.set(track.id, entry);
 
-        const lead = track.artists[0];
-        if (lead) {
-            const a = artistPlays.get(lead.id) ?? { name: lead.name, plays: 0 };
+        if (track.lead) {
+            const a = artistPlays.get(track.lead.id) ?? { name: track.lead.name, plays: 0 };
             a.plays += 1;
-            artistPlays.set(lead.id, a);
+            artistPlays.set(track.lead.id, a);
         }
 
-        hours[Number(hourFormat.format(new Date(played_at))) % 24] += 1;
+        hours[Number(hourFormat.format(new Date(at))) % 24] += 1;
     }
 
+    // Most plays first; a tie goes to the song played more recently.
     const tracks = [...byTrack.values()]
         .sort((a, b) => b.plays - a.plays || b.lastPlayed - a.lastPlayed)
         .slice(0, MAX_TRACKS)
@@ -74,7 +70,7 @@ function summarize(items, now) {
             distinctTracks: byTrack.size,
             distinctArtists: artistPlays.size,
             topArtist,
-            // Share of plays that were a track already played this week.
+            // Share of plays that were a track already played this window.
             repeatRate: (plays.length - byTrack.size) / plays.length,
             nightRate: night / plays.length,
             hours,
@@ -95,18 +91,36 @@ async function topTracksFallback(accessToken) {
     });
 }
 
+/**
+ * The window's plays: from the log when there is one, after adding the
+ * latest 50 to it; otherwise just the latest 50.
+ */
+async function windowPlays(items, now) {
+    const since = now - WINDOW_DAYS * DAY_MS;
+    const recent = items
+        .map(({ played_at, track }) => ({ at: Date.parse(played_at), track: toTrack(track) }))
+        .filter(p => p.at >= since);
+
+    if (!hasPlayLog()) return { plays: recent, since: recent[recent.length - 1]?.at ?? null };
+
+    try {
+        await recordPlays(items, now);
+        const [logged, first] = await Promise.all([readPlays(since), oldestPlay()]);
+        return { plays: logged, since: Math.max(since, first ?? since) };
+    } catch (err) {
+        // A Redis outage shouldn't empty the section: count what Spotify gave.
+        console.error('play log unavailable:', err.message);
+        return { plays: recent, since: recent[recent.length - 1]?.at ?? null };
+    }
+}
+
 export default async function handler(req, res) {
     res.setHeader('Access-Control-Allow-Origin', '*');
 
     try {
-        const accessToken = await getAccessToken();
+        const { items, status, accessToken } = await fetchRecentlyPlayed();
 
-        const response = await fetch(
-            'https://api.spotify.com/v1/me/player/recently-played?limit=50',
-            { headers: { Authorization: `Bearer ${accessToken}` } }
-        );
-
-        if (response.status === 401 || response.status === 403) {
+        if (status === 401 || status === 403) {
             // 403 is almost always the missing scope rather than a bad token,
             // so try the scope we do have before giving up on the token.
             const fallback = await topTracksFallback(accessToken);
@@ -116,24 +130,27 @@ export default async function handler(req, res) {
             }
             clearCachedAccessToken();
             setNoCacheHeaders(res);
-            return res.status(200).json({ found: false, error: `spotify recently-played failed: ${response.status}` });
+            return res.status(200).json({ found: false, error: `spotify recently-played failed: ${status}` });
         }
 
-        if (!response.ok) {
+        if (status) {
             setNoCacheHeaders(res);
-            return res.status(200).json({ found: false, error: `spotify recently-played failed: ${response.status}` });
+            return res.status(200).json({ found: false, error: `spotify recently-played failed: ${status}` });
         }
 
-        const data = await response.json();
-        const { tracks, stats } = summarize(data.items ?? [], Date.now());
+        const now = Date.now();
+        const { plays, since } = await windowPlays(items, now);
+        const { tracks, stats } = summarize(plays);
 
         if (tracks.length === 0) {
             setNoCacheHeaders(res);
-            return res.status(200).json({ found: false, range: 'week', tracks: [], stats: null });
+            return res.status(200).json({ found: false, range: 'week', windowDays: WINDOW_DAYS, tracks: [], stats: null });
         }
 
         setCacheHeaders(res, { maxAge: CACHE_MAX_AGE_S, staleWhileRevalidate: CACHE_SWR_S });
-        return res.status(200).json({ found: true, range: 'week', tracks, stats });
+        // `since` is when counting actually starts: the window's start, or
+        // later while the log is younger than the window.
+        return res.status(200).json({ found: true, range: 'week', windowDays: WINDOW_DAYS, since, tracks, stats });
     } catch (err) {
         console.error('recent-tracks error:', err.message);
         setNoCacheHeaders(res);

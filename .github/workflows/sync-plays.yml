@@ -1,0 +1,16 @@
+name: sync-plays
+
+# Spotify only remembers the last 50 plays, so the music page's play log
+# (api/_plays.js) has to be topped up before 50 more go by, whether or not
+# anyone visits the page. Every 30 minutes is well inside that on any day of
+# listening. GitHub may run scheduled jobs a little late; that's fine here.
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -fsS https://brandonemartinez.com/api/sync-plays
