@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#ecf6fe" />
     <meta name="description" content="Bem's personal website" />
     <link rel="icon" href="/favicon.ico" />
     <link rel="manifest" href="/manifest.json" />
@@ -24,6 +24,16 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Prata&family=Source+Serif+4:ital,opsz,wght@0,8..60,200..900;1,8..60,200..900&family=JetBrains+Mono:wght@400;700&family=VT323&display=swap" rel="stylesheet">
     <title>BEM.</title>
+
+    <!-- Apply the theme before first paint, so a visit never flashes the
+         :root (pink) colours first. Same key and default as ThemeContext. -->
+    <script>
+      (function () {
+        var t = 'blue';
+        try { t = localStorage.getItem('theme.v4') || t; } catch (e) {}
+        if (t === 'dark' || t === 'blue' || t === 'coral') document.documentElement.classList.add(t);
+      })();
+    </script>
   </head>
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>

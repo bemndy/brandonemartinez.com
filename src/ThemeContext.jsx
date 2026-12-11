@@ -19,38 +19,46 @@ const THEME_META = {
   blue: '#ecf6fe',
   coral: '#ffccc9',
 };
-const STORAGE_KEY = 'theme.v3';
+/*
+ * A first visit opens on blue, with the field off. Both are only saved once
+ * the visitor changes them, so the defaults can move later without being
+ * pinned in place for everyone who has already been here. (The v3/v1 keys
+ * were written on every load, which is why the keys moved on.)
+ *
+ * index.html applies the stored theme before first paint with the same key
+ * and default; keep the two in step.
+ */
+const STORAGE_KEY = 'theme.v4';
+const DEFAULT_THEME = 'blue';
 
 // Field (halftone background) on/off.
-const FIELD_KEY = 'field.v1';
+const FIELD_KEY = 'field.v2';
 
 function initialTheme() {
   const stored = localStorage.getItem(STORAGE_KEY);
-  if (THEMES.includes(stored)) return stored;
-  // Carry over the one v2 theme that still exists.
-  if (localStorage.getItem('theme.v2') === 'dark') return 'dark';
-  return 'pink';
+  return THEMES.includes(stored) ? stored : DEFAULT_THEME;
 }
 
 export function ThemeProvider({ children }) {
   const [theme, setTheme] = useState(initialTheme);
-  const [fieldOn, setFieldOn] = useState(() => localStorage.getItem(FIELD_KEY) !== 'off');
+  const [fieldOn, setFieldOn] = useState(() => localStorage.getItem(FIELD_KEY) === 'on');
 
   useEffect(() => {
     const root = document.documentElement;
     root.classList.remove(...THEME_CLASSES);
     if (theme !== 'pink') root.classList.add(theme);
-    localStorage.setItem(STORAGE_KEY, theme);
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_META[theme]);
   }, [theme]);
 
-  useEffect(() => {
-    localStorage.setItem(FIELD_KEY, fieldOn ? 'on' : 'off');
-  }, [fieldOn]);
-
-  const cycleTheme = () =>
-    setTheme(prev => THEMES[(THEMES.indexOf(prev) + 1) % THEMES.length]);
-  const toggleField = () => setFieldOn(on => !on);
+  const cycleTheme = () => {
+    const next = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length];
+    localStorage.setItem(STORAGE_KEY, next);
+    setTheme(next);
+  };
+  const toggleField = () => {
+    localStorage.setItem(FIELD_KEY, fieldOn ? 'off' : 'on');
+    setFieldOn(!fieldOn);
+  };
 
   return (
     <ThemeContext.Provider value={{ theme, cycleTheme, fieldOn, toggleField }}>
