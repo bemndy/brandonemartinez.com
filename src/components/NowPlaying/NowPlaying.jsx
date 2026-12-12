@@ -1,9 +1,17 @@
 import { useState, useEffect } from 'react';
+import HalftoneImage from '../HalftoneImage/HalftoneImage';
 import './NowPlaying.css';
 
 function NowPlaying() {
     const [track, setTrack] = useState(null);
     const [loading, setLoading] = useState(true);
+    /*
+     * Whether this browser can read the pixels of Spotify's album art. It
+     * either can for every track or for none — it is a CORS fact about the
+     * image host, not a property of one cover — so once it says no the card
+     * shows the artwork as a plain <img> for the rest of the visit.
+     */
+    const [canHalftoneArt, setCanHalftoneArt] = useState(true);
 
     const fetchNowPlaying = () => {
         fetch('/api/now-playing')
@@ -63,12 +71,28 @@ function NowPlaying() {
             rel="noopener noreferrer"
         >
             <SpotifyIcon className="now-playing-spotify-icon now-playing-spotify-icon--active" />
-            {track.albumArt && (
-                <img
-                    className="now-playing-art"
-                    src={track.albumArt}
-                    alt={track.album}
-                />
+            {track.albumArt && (canHalftoneArt
+                ? (
+                    <HalftoneImage
+                        className="now-playing-art now-playing-art--print"
+                        src={track.albumArt}
+                        alt={track.album}
+                        /* Drawn in the card's own text colour, on the card's
+                           own background — which of the two is the lighter
+                           one changes with the theme. */
+                        tone="--color-ground"
+                        over="--color-ink"
+                        cell={2}
+                        onUnavailable={() => setCanHalftoneArt(false)}
+                    />
+                )
+                : (
+                    <img
+                        className="now-playing-art"
+                        src={track.albumArt}
+                        alt={track.album}
+                    />
+                )
             )}
             <div className="now-playing-info">
                 <span className="now-playing-title">{track.title}</span>
