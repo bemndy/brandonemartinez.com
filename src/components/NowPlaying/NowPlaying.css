@@ -59,6 +59,16 @@
     flex-shrink: 0;
 }
 
+/*
+ * Same 36px box as the photographic cover, so the card keeps its height; the
+ * print just needs a finer grid than the page's other halftones to resolve a
+ * picture at this size, and no rounding — the dot grid is its own edge.
+ */
+.now-playing-art--print {
+    border-radius: 0;
+    display: block;
+}
+
 .now-playing-info {
     display: flex;
     flex-direction: column;
