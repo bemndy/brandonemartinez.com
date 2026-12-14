@@ -7,6 +7,7 @@ import MiniPiano from '../components/MiniPiano/MiniPiano';
 import { Divider, BoomboxDoodle } from '../components/Scribble/Scribble';
 import HalftoneImage from '../components/HalftoneImage/HalftoneImage';
 import AsciiEqualizer from '../components/AsciiEqualizer/AsciiEqualizer';
+import ListeningClock from '../components/ListeningClock/ListeningClock';
 import './Music.css'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -165,6 +166,9 @@ function Music() {
                     </Divider>
                     <div className="section-block">
                         <SectionMark title="Tracks this week" caption="On Repeat" />
+                        {week.stats && (
+                            <ListeningClock hours={week.stats.hours} plays={week.stats.plays} />
+                        )}
                         <div className="section-list">
                             {visibleTracks.map((s, i) => (
                                 <SongEntry key={s.id ?? i} {...s} rank={i + 1} />
