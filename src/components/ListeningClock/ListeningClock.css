@@ -1,0 +1,67 @@
+/* A strip, not a chart: it sits under a section heading at roughly the width
+   of the track list's first two columns, and carries no frame of its own. */
+.lclock {
+    --lclock-width: min(100%, 320px);
+    --lclock-dot: 3px;
+    --lclock-step: 3px;
+
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0 0 20px 0;
+}
+
+.lclock-grid,
+.lclock-axis {
+    display: grid;
+    grid-template-columns: repeat(24, 1fr);
+    width: var(--lclock-width);
+}
+
+.lclock-grid {
+    column-gap: var(--lclock-step);
+}
+
+/* Bottom-up, so the stacks grow off a shared baseline. */
+.lclock-col {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+    row-gap: var(--lclock-step);
+}
+
+.lclock-dot {
+    width: var(--lclock-dot);
+    height: var(--lclock-dot);
+    border-radius: 50%;
+    background: var(--color-art);
+    /* Unlit dots stay just visible: enough to hold the grid, not enough to
+       be mistaken for a play. */
+    opacity: 0.12;
+}
+
+.lclock-dot.is-lit {
+    opacity: 0.85;
+}
+
+.lclock-axis {
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    letter-spacing: 0.06em;
+    color: var(--color-text-muted);
+}
+
+.lclock-tick {
+    /* Centred on its hour's column rather than boxed into it, so a two-digit
+       tick does not push the one-column grid around. */
+    justify-self: center;
+    white-space: nowrap;
+}
+
+.lclock-note {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    letter-spacing: 0.02em;
+    color: var(--color-text-muted);
+}
